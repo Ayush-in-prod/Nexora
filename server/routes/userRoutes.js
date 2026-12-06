@@ -5,6 +5,7 @@ import path from "path";
 import { fileURLToPath } from 'url';
 import { body, validationResult } from 'express-validator';
 import { getUserById, updateProfile, uploadAvatar } from "../controllers/userController.js";
+import { getUserReviews } from "../controllers/reviewController.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,6 +13,9 @@ const __dirname = path.dirname(__filename);
 const router = express.Router();
 
 // Serve uploaded files from /uploads (handled in server.js)
+
+// GET /api/users/:id/reviews - public review list
+router.get("/:id/reviews", getUserReviews);
 
 // GET /api/users/:id - public profile view
 router.get("/:id", getUserById);

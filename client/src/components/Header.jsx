@@ -1,9 +1,16 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Header = () => {
-  const { isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const profileId = user?.id || user?._id;
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
@@ -19,18 +26,21 @@ const Header = () => {
         </div>
 
         <nav className="flex items-center gap-2 text-sm text-slate-300 sm:gap-4">
-          <Link to="/projects" className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">Projects</Link>
-          <Link to="/messages" className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">Messages</Link>
-          <Link to="/payments" className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">Escrow</Link>
           {isAuthenticated() ? (
             <div className="flex items-center gap-2">
-              <Link to="/profile/edit" className="rounded-full bg-indigo-600 px-3 py-2 font-medium text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-500">Edit Profile</Link>
-              <button onClick={() => logout()} className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">Logout</button>
+              <Link to="/dashboard" className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">Dashboard</Link>
+              {user?.role === 'freelancer' && (
+                <Link to="/my-bids" className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">My Bids</Link>
+              )}
+              {profileId && (
+                <Link to={`/profile/${profileId}`} className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">Profile</Link>
+              )}
+              <button onClick={handleLogout} className="rounded-full bg-indigo-600 px-3 py-2 font-medium text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-500">Sign Out</button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link to="/login" className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">Login</Link>
               <Link to="/register" className="rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-3 py-2 font-medium text-white shadow-lg shadow-indigo-500/20">Get started</Link>
+              <Link to="/login" className="rounded-full px-3 py-2 transition hover:bg-slate-800 hover:text-white">Login</Link>
             </div>
           )}
         </nav>

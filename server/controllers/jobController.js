@@ -1,5 +1,7 @@
 import Job from '../models/Job.js';
 import User from '../models/User.js';
+import Bid from '../models/Bid.js';
+import { findMatchingJobs } from '../utils/matching.js';
 
 /**
  * Create a new job (client only)
@@ -42,12 +44,13 @@ export const createJob = async (req, res, next) => {
  */
 export const listJobs = async (req, res, next) => {
   try {
-    const { skill, minBudget, maxBudget, category, status, q, page = 1, limit = 12 } = req.query;
+    const { skill, minBudget, maxBudget, category, status, q, clientId, page = 1, limit = 12 } = req.query;
     const filter = { status: { $ne: 'cancelled' } };
 
     if (skill) filter.requiredSkills = { $in: [skill] };
     if (category) filter.category = category;
     if (status) filter.status = status;
+    if (clientId) filter.clientId = clientId;
     if (minBudget || maxBudget) {
       filter.$and = [];
       if (minBudget) filter.$and.push({ 'budget.max': { $gte: Number(minBudget) } });
@@ -65,7 +68,49 @@ export const listJobs = async (req, res, next) => {
       Job.countDocuments(filter),
     ]);
 
-    return res.json({ jobs, total, page: Number(page), limit: Number(limit) });
+    const bidCounts = await Bid.aggregate([
+      { $match: { jobId: { $in: jobs.map((job) => job._id) }, status: { $ne: 'withdrawn' } } },
+      { $group: { _id: '$jobId', count: { $sum: 1 } } },
+    ]);
+    const bidCountByJobId = new Map(bidCounts.map((item) => [String(item._id), item.count]));
+    const jobsWithBidCounts = jobs.map((job) => ({
+      ...job,
+      bidCount: bidCountByJobId.get(String(job._id)) || 0,
+    }));
+
+    return res.json({ jobs: jobsWithBidCounts, total, page: Number(page), limit: Number(limit) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * Personalized recommended jobs for logged-in freelancers.
+ */
+export const getRecommendedJobs = async (req, res, next) => {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const freelancer = await User.findById(userId).select('role skills');
+    if (!freelancer) return res.status(404).json({ error: 'User not found' });
+    if (freelancer.role !== 'freelancer') {
+      return res.status(403).json({ error: 'Only freelancers can view recommended jobs' });
+    }
+
+    const jobs = await findMatchingJobs(freelancer.skills, { limit: req.query.limit });
+    const bidCounts = await Bid.aggregate([
+      { $match: { jobId: { $in: jobs.map((job) => job._id) }, status: { $ne: 'withdrawn' } } },
+      { $group: { _id: '$jobId', count: { $sum: 1 } } },
+    ]);
+    const bidCountByJobId = new Map(bidCounts.map((item) => [String(item._id), item.count]));
+
+    return res.json({
+      jobs: jobs.map((job) => ({
+        ...job,
+        bidCount: bidCountByJobId.get(String(job._id)) || 0,
+      })),
+    });
   } catch (err) {
     next(err);
   }
@@ -79,7 +124,8 @@ export const getJobById = async (req, res, next) => {
     const { id } = req.params;
     const job = await Job.findById(id).populate({ path: 'clientId', select: '-password' }).lean();
     if (!job) return res.status(404).json({ error: 'Job not found' });
-    return res.json({ job });
+    const bidCount = await Bid.countDocuments({ jobId: id, status: { $ne: 'withdrawn' } });
+    return res.json({ job: { ...job, bidCount } });
   } catch (err) {
     next(err);
   }

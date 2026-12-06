@@ -37,6 +37,9 @@ const jobSchema = new mongoose.Schema(
 jobSchema.index({ 'budget.min': 1, 'budget.max': 1 });
 jobSchema.index({ requiredSkills: 1 });
 jobSchema.index({ category: 1 });
+jobSchema.index({ title: 'text', description: 'text', tags: 'text' });
+jobSchema.index({ status: 1, requiredSkills: 1, createdAt: -1 });
+jobSchema.index({ status: 1, category: 1, 'budget.max': -1, createdAt: -1 });
 
 const Job = mongoose.model('Job', jobSchema);
 

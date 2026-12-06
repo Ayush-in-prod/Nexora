@@ -5,11 +5,15 @@ import SkillTags from '../components/SkillTags';
 import VerificationBadge from '../components/VerificationBadge';
 import { useAuth } from '../context/AuthContext';
 import PageShell from '../components/PageShell';
+import ReviewCard from '../components/ReviewCard';
+import StarRating from '../components/StarRating';
 
 export const ProfilePage = () => {
   const { id } = useParams();
   const api = useApi();
   const [user, setUser] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [reviewStats, setReviewStats] = useState({ averageRating: 0, reviewCount: 0 });
   const [loading, setLoading] = useState(true);
   const API_BASE = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/api$/, '') : 'http://localhost:5001';
   const { user: currentUser } = useAuth();
@@ -19,6 +23,12 @@ export const ProfilePage = () => {
       try {
         const res = await api.getUser(id);
         setUser(res.data.user);
+        const reviewRes = await api.getUserReviews(id);
+        setReviews(reviewRes.data.reviews || []);
+        setReviewStats({
+          averageRating: reviewRes.data.averageRating || 0,
+          reviewCount: reviewRes.data.reviewCount || 0,
+        });
       } catch (err) {
         console.error(err);
       } finally {
@@ -32,6 +42,8 @@ export const ProfilePage = () => {
   if (!user) return <div className="min-h-screen flex items-center justify-center bg-transparent text-slate-200">User not found</div>;
 
   const isFreelancer = user?.role === 'freelancer';
+  const currentUserId = currentUser?.id || currentUser?._id;
+  const profileUserId = user?.id || user?._id;
   const avatarSrc = user.profileImage && user.profileImage.startsWith('/uploads')
     ? `${API_BASE}${user.profileImage}`
     : (user.profileImage || '/placeholder-avatar.png');
@@ -39,14 +51,14 @@ export const ProfilePage = () => {
   const statCards = isFreelancer
     ? [
         { label: 'Projects Completed', value: user.projectsCompleted || user.completedProjects || 0 },
-        { label: 'Average Rating', value: user.averageRating || '—' },
+        { label: 'Average Rating', value: reviewStats.averageRating || user.averageRating || '—' },
         { label: 'Success Rate', value: user.successRate || '—' },
       ]
     : [
         { label: 'Jobs Posted', value: user.jobsPosted || 0 },
         { label: 'Freelancers Hired', value: user.freelancersHired || 0 },
         { label: 'Total Spent', value: user.totalSpent ? `₹${Number(user.totalSpent).toLocaleString('en-IN')}` : '—' },
-        { label: 'Average Rating Given', value: user.averageRatingGiven || '—' },
+        { label: 'Average Rating', value: reviewStats.averageRating || user.averageRating || '—' },
       ];
 
   return (
@@ -82,7 +94,7 @@ export const ProfilePage = () => {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              {currentUser && String(currentUser.id) === String(user.id) && (
+              {currentUserId && profileUserId && String(currentUserId) === String(profileUserId) && (
                 <Link to="/profile/edit" className="rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:scale-[1.01]">
                   Edit Profile
                 </Link>
@@ -180,6 +192,26 @@ export const ProfilePage = () => {
                     <p className="mt-2 text-sm text-slate-400">{item.description || 'No description provided.'}</p>
                   </div>
                 )) : <p className="text-slate-400">No portfolio projects added yet.</p>}
+              </div>
+            </section>
+
+            <section className="rounded-[28px] border border-white/10 bg-slate-900/70 p-6 shadow-xl shadow-black/20">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-xl font-semibold text-white">Reviews</h2>
+                  <p className="mt-1 text-sm text-slate-400">{reviewStats.reviewCount} review{reviewStats.reviewCount === 1 ? '' : 's'}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <StarRating value={reviewStats.averageRating} readOnly size="sm" />
+                  <span className="text-sm font-semibold text-white">{reviewStats.averageRating || '—'}</span>
+                </div>
+              </div>
+              <div className="mt-5 space-y-4">
+                {reviews.length > 0 ? (
+                  reviews.map((review) => <ReviewCard key={review._id} review={review} />)
+                ) : (
+                  <p className="text-slate-400">No reviews yet.</p>
+                )}
               </div>
             </section>
           </div>

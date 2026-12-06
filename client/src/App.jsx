@@ -19,6 +19,7 @@ import { ApiProvider } from "./context/ApiContext";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import Header from './components/Header';
+import PageShell from './components/PageShell';
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -28,6 +29,8 @@ import { EditProfile } from "./pages/EditProfile";
 import JobListPage from "./pages/JobListPage";
 import PostJob from "./pages/PostJob";
 import JobDetailPage from "./pages/JobDetailPage";
+import MyBids from "./pages/MyBids";
+import ContractPage from "./pages/ContractPage";
 
 /**
  * Protected Route Wrapper
@@ -64,7 +67,10 @@ function App() {
 
             <Route path="/jobs" element={<JobListPage />} />
             <Route path="/jobs/new" element={<ProtectedRoute><PostJob /></ProtectedRoute>} />
+            <Route path="/jobs/:id/edit" element={<ProtectedRoute><PostJob /></ProtectedRoute>} />
             <Route path="/jobs/:id" element={<JobDetailPage />} />
+            <Route path="/my-bids" element={<ProtectedRoute><PageShellRoute><MyBids /></PageShellRoute></ProtectedRoute>} />
+            <Route path="/contracts/:id" element={<ProtectedRoute><ContractPage /></ProtectedRoute>} />
 
             {/* Placeholder Routes (Coming Soon) */}
             <Route
@@ -123,3 +129,11 @@ function App() {
 }
 
 export default App;
+
+const PageShellRoute = ({ children }) => (
+  <PageShell>
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      {children}
+    </main>
+  </PageShell>
+);

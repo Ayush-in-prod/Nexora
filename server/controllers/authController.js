@@ -19,7 +19,7 @@ import jwt from "jsonwebtoken";
 
 /**
  * Generate JWT Token
- * Creates a signed JWT token valid for 7 days
+ * Creates a signed JWT token valid for 24 hours
  */
 const generateToken = (userId) => {
   // Sign token with 24 hour expiry for session balance between security and usability
@@ -58,7 +58,7 @@ export const register = async (req, res, next) => {
       name,
       email,
       password,
-      role: role || "client",
+      role: role || "freelancer", // Default role is freelancer if not specified
     });
 
     await user.save();

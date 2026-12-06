@@ -40,6 +40,13 @@ import errorHandler from "./middleware/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
+import bidRoutes from "./routes/bidRoutes.js";
+import contractRoutes from "./routes/contractRoutes.js";
+import messageRoutes from "./routes/messageRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
+import { createServer } from "http";
+import { setupSocket } from "./socket.js";
 
 // Load environment variables from .env file
 dotenv.config();
@@ -85,19 +92,25 @@ app.use('/api/users', userRoutes);
 // Mount job routes
 app.use('/api/jobs', jobRoutes);
 
+// Mount bid routes at /api because they include both nested job routes
+// (/api/jobs/:jobId/bids) and direct bid routes (/api/bids/:id).
+app.use('/api', bidRoutes);
+
+// Mount contract routes
+app.use('/api/contracts', contractRoutes);
+
+// Review submission route
+app.use('/api/reviews', reviewRoutes);
+
 // Placeholder routes for future features
 // TODO: Add these routes as we build features
 app.use("/api/projects", (req, res) => {
   res.json({ message: "Projects API - Coming soon" });
 });
 
-app.use("/api/messages", (req, res) => {
-  res.json({ message: "Messaging API - Coming soon" });
-});
+app.use("/api/messages", messageRoutes);
 
-app.use("/api/payments", (req, res) => {
-  res.json({ message: "Escrow Payments API - Coming soon" });
-});
+app.use("/api/payments", paymentRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res) => {
@@ -119,7 +132,9 @@ const startServer = async () => {
     await connectDB();
 
     const PORT = process.env.PORT || 5001;
-    app.listen(PORT, () => {
+    const server = createServer(app);
+    setupSocket(server, process.env.CLIENT_URL || "http://localhost:5173");
+    server.listen(PORT, () => {
       console.log(`🚀 Nexora Server running on port ${PORT}`);
       console.log(`📍 API Health: http://localhost:${PORT}/api/health`);
       console.log(`🔐 Environment: ${process.env.NODE_ENV || "development"}`);

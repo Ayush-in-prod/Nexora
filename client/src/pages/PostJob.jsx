@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PageShell from '../components/PageShell';
 import { useApi } from '../context/ApiContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const StepOne = ({data,setData}) => (
   <div className="space-y-4">
@@ -44,11 +44,45 @@ const StepBudget = ({data,setData}) => (
 );
 
 export const PostJob = () => {
+  const { id } = useParams();
+  const isEditing = Boolean(id);
   const [step,setStep] = useState(0);
   const [data,setData] = useState({});
   const [loading,setLoading] = useState(false);
+  const [initialLoading,setInitialLoading] = useState(false);
   const api = useApi();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const loadJob = async () => {
+      if (!isEditing) return;
+
+      setInitialLoading(true);
+      try {
+        const res = await api.getJob(id);
+        const job = res.data.job;
+        setData({
+          title: job.title || '',
+          description: job.description || '',
+          requiredSkills: job.requiredSkills || [],
+          budget: job.budget || { min: 0, max: 0 },
+          budgetType: job.budgetType || 'fixed',
+          deadline: job.deadline ? new Date(job.deadline).toISOString().slice(0, 10) : '',
+          category: job.category || '',
+          tags: job.tags || [],
+          status: job.status || 'open',
+        });
+      } catch (err) {
+        console.error(err);
+        alert(err.response?.data?.error || 'Failed to load job');
+        navigate('/dashboard');
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+
+    loadJob();
+  }, [api, id, isEditing, navigate]);
 
   const steps = [
     <StepOne data={data} setData={setData} key={0} />,
@@ -60,21 +94,31 @@ export const PostJob = () => {
     setLoading(true);
     try {
       const payload = { ...data };
-      const res = await api.createJob(payload);
+      const res = isEditing ? await api.updateJob(id, payload) : await api.createJob(payload);
       const job = res.data.job;
       navigate(`/jobs/${job._id}`);
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.error || 'Failed to create job');
+      alert(err.response?.data?.error || `Failed to ${isEditing ? 'update' : 'create'} job`);
     } finally { setLoading(false); }
   };
+
+  if (initialLoading) {
+    return (
+      <PageShell>
+        <main className="mx-auto max-w-3xl px-4 py-8 text-slate-300 sm:px-6 lg:px-8">
+          Loading job...
+        </main>
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell>
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-6">
-          <p className="text-sm uppercase tracking-[0.28em] text-indigo-300">Post a Job</p>
-          <h1 className="mt-2 text-3xl font-semibold text-white">Create a new job</h1>
+          <p className="text-sm uppercase tracking-[0.28em] text-indigo-300">{isEditing ? 'Edit Job' : 'Post a Job'}</p>
+          <h1 className="mt-2 text-3xl font-semibold text-white">{isEditing ? 'Update your job listing' : 'Create a new job'}</h1>
         </div>
 
         <div className="rounded-[28px] border border-white/10 bg-slate-900/80 p-6">
@@ -86,7 +130,7 @@ export const PostJob = () => {
                 {step < steps.length-1 && <button onClick={()=>setStep(s=>s+1)} className="rounded-full bg-slate-800 px-4 py-2 text-sm text-white">Next</button>}
               </div>
               <div>
-                {step === steps.length-1 && <button onClick={handleSubmit} disabled={loading} className="rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-6 py-2 text-white">{loading ? 'Posting...' : 'Post Job'}</button>}
+                {step === steps.length-1 && <button onClick={handleSubmit} disabled={loading} className="rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-6 py-2 text-white">{loading ? 'Saving...' : isEditing ? 'Save Changes' : 'Post Job'}</button>}
               </div>
             </div>
           </div>

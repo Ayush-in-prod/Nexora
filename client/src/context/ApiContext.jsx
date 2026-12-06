@@ -63,16 +63,41 @@ export const ApiProvider = ({ children }) => {
     getProjects: () => apiClient.get("/projects"),
     createProject: (data) => apiClient.post("/projects", data),
 
-  // Jobs endpoints
-  createJob: (data) => apiClient.post('/jobs', data),
-  listJobs: (params) => apiClient.get('/jobs', { params }),
-  getJob: (id) => apiClient.get(`/jobs/${id}`),
-  updateJob: (id, data) => apiClient.put(`/jobs/${id}`, data),
-  deleteJob: (id) => apiClient.delete(`/jobs/${id}`),
+    // Jobs endpoints
+    createJob: (data) => apiClient.post('/jobs', data),
+    listJobs: (params) => apiClient.get('/jobs', { params }),
+    getJob: (id) => apiClient.get(`/jobs/${id}`),
+    updateJob: (id, data) => apiClient.put(`/jobs/${id}`, data),
+    deleteJob: (id) => apiClient.delete(`/jobs/${id}`),
 
-    // Messaging endpoints (placeholder)
-    getMessages: () => apiClient.get("/messages"),
-    sendMessage: (data) => apiClient.post("/messages", data),
+    // Bid endpoints
+    submitBid: (jobId, data) => apiClient.post(`/jobs/${jobId}/bids`, data),
+    getJobBids: (jobId) => apiClient.get(`/jobs/${jobId}/bids`),
+    getMyBids: () => apiClient.get('/freelancer/bids'),
+    acceptBid: (id) => apiClient.put(`/bids/${id}/accept`),
+    rejectBid: (id) => apiClient.put(`/bids/${id}/reject`),
+    withdrawBid: (id) => apiClient.delete(`/bids/${id}`),
+
+    // Contract endpoints
+    createContract: (data) => apiClient.post('/contracts', data),
+    getContract: (id) => apiClient.get(`/contracts/${id}`),
+    getMyContracts: () => apiClient.get('/contracts/my'),
+    updateMilestoneStatus: (contractId, milestoneId, status) =>
+      apiClient.put(`/contracts/${contractId}/milestone/${milestoneId}`, { status }),
+
+    // Wallet and escrow endpoints
+    addWalletMoney: (data) => apiClient.post('/payments/wallet/add-money', data),
+    getPaymentHistory: () => apiClient.get('/payments/history'),
+    fundEscrow: (data) => apiClient.post('/payments/fund-escrow', data),
+    releasePayment: (contractId, data = {}) => apiClient.post(`/payments/release/${contractId}`, data),
+
+    // Reviews endpoints
+    submitReview: (data) => apiClient.post('/reviews', data),
+    getUserReviews: (id) => apiClient.get(`/users/${id}/reviews`),
+
+    // Contract messaging endpoints
+    getMessages: (contractId, params) => apiClient.get(`/messages/${contractId}`, { params }),
+    markMessagesRead: (contractId) => apiClient.put(`/messages/${contractId}/read`),
 
     // Payments endpoints (placeholder)
     getEscrowTransactions: () => apiClient.get("/payments"),

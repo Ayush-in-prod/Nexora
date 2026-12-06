@@ -27,9 +27,8 @@ const connectDB = async () => {
     console.log(`📊 Database: ${conn.connection.name}`);
     return conn;
   } catch (error) {
-    console.error("❌ MongoDB Connection Error:", error.message);
-    process.exit(1);
-  }
+    console.error(error);
+}
 };
 
 export default connectDB;
