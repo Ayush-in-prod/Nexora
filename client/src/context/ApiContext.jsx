@@ -21,7 +21,7 @@ const ApiContext = createContext();
 
 export const ApiProvider = ({ children }) => {
   const apiClient = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "http://localhost:5001/api",
+    baseURL: import.meta.env.VITE_API_URL || "https://nexora-cnnn.onrender.com/api",
     headers: {
       "Content-Type": "application/json",
     },

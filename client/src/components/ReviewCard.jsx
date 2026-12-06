@@ -3,7 +3,7 @@ import StarRating from './StarRating';
 
 const ReviewCard = ({ review }) => {
   const reviewer = review.reviewerId || {};
-  const API_BASE = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/api$/, '') : 'http://localhost:5001';
+  const API_BASE = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/api$/, '') : 'https://nexora-cnnn.onrender.com';
   const avatarSrc = reviewer.profileImage?.startsWith('/uploads')
     ? `${API_BASE}${reviewer.profileImage}`
     : reviewer.profileImage;

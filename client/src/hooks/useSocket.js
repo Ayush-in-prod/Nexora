@@ -3,7 +3,7 @@ import { io } from 'socket.io-client';
 import { useAuth } from '../context/AuthContext';
 
 const getSocketUrl = () => {
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+  const apiUrl = import.meta.env.VITE_API_URL || 'https://nexora-cnnn.onrender.com/api';
   return apiUrl.replace(/\/api\/?$/, '');
 };
 

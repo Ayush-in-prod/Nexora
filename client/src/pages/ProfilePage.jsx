@@ -15,7 +15,7 @@ export const ProfilePage = () => {
   const [reviews, setReviews] = useState([]);
   const [reviewStats, setReviewStats] = useState({ averageRating: 0, reviewCount: 0 });
   const [loading, setLoading] = useState(true);
-  const API_BASE = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/api$/, '') : 'http://localhost:5001';
+  const API_BASE = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/api$/, '') : 'https://nexora-cnnn.onrender.com';
   const { user: currentUser } = useAuth();
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5001/api').replace('/api', '');
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'https://nexora-cnnn.onrender.com/api').replace(/\/api\/?$/, '');
 
 const getAvatarUrl = (freelancer) => {
   const image = freelancer.profileImage || freelancer.profilePicture;
