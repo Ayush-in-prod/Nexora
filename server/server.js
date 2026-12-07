@@ -53,12 +53,13 @@ dotenv.config();
 
 // Initialize Express app
 const app = express();
+const clientUrl = "https://client-lnh9.onrender.com";
 
 // Middleware: Enable CORS for frontend requests
 // Allows React frontend to make requests to this backend
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173", // Vite default port
+    origin: clientUrl,
     credentials: true,
     optionsSuccessStatus: 200,
   })
@@ -133,7 +134,7 @@ const startServer = async () => {
 
     const PORT = process.env.PORT || 5001;
     const server = createServer(app);
-    setupSocket(server, "https://client-lnh9.onrender.com/");
+    setupSocket(server, clientUrl);
     server.listen(PORT, () => {
       console.log(`🚀 Nexora Server running on port ${PORT}`);
       console.log(`📍 API Health: https://nexora-cnnn.onrender.com/api/health`);
