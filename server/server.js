@@ -133,10 +133,10 @@ const startServer = async () => {
 
     const PORT = process.env.PORT || 5001;
     const server = createServer(app);
-    setupSocket(server, process.env.CLIENT_URL || "http://localhost:5173");
+    setupSocket(server, "https://client-lnh9.onrender.com/");
     server.listen(PORT, () => {
       console.log(`🚀 Nexora Server running on port ${PORT}`);
-      console.log(`📍 API Health: http://localhost:${PORT}/api/health`);
+      console.log(`📍 API Health: https://nexora-cnnn.onrender.com/api/health`);
       console.log(`🔐 Environment: ${process.env.NODE_ENV || "development"}`);
     });
   } catch (error) {
